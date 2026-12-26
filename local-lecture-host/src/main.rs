@@ -1,79 +1,36 @@
 mod shapes;
+mod tests;
 
-use std::collections::HashMap;
-use std::io::{BufRead, BufReader};
-use std::net::{TcpListener, TcpStream};
-use shapes::HttpRequest;
-
+use serde_json;
+use serde_json::Value;
+use std::io;
+use std::io::Read;
+use std::str::from_utf8;
 
 fn main() {
-    let port = "8080";
-    let address = format!("127.0.0.1:{}", {port});
-    let listener = TcpListener::bind(address).unwrap();
+    let mut stdin = io::stdin();
+    let raw_json_result = handle_input(&mut stdin);
 
-    match listener.accept() {
-        Ok((stream, _address)) => {
-            handle_connection(stream);
-        }
-        Err(e) => println!("{e:?}")
-    }
+    let raw_json = match raw_json_result {
+        Ok(data) => data,
+        Err(e) => panic!("Issue with decoding message")
+    };
+
+    
 }
 
-fn handle_connection(stream: TcpStream) -> HttpRequest {
-    let request = parse_request(&stream);
-    println!("{request}");
-    request
-}
+fn handle_input(input: &mut dyn Read) -> Result<Value, Box<dyn std::error::Error>> {
+    let mut buffer = [0u8; 4];
+    let _ = input.read_exact(&mut buffer);
+    let convert: u32 = u32::from_ne_bytes(buffer);
 
-fn parse_request(stream: &TcpStream) -> HttpRequest {
-    let mut request_body = HttpRequest::new();
-
-    let mut reader = BufReader::new(stream);
-    let mut request_line = String::new();
-    reader.read_line(&mut request_line).unwrap_or_default();
-    let request_line_parts: Vec<&str> = request_line.split(" ").collect();
-
-    if (request_line_parts.len() != 3) {
-        return request_body;
+    if convert > 0 {
+        let size = usize::try_from(convert)?;
+        let mut payload_buffer = vec![0u8; size];
+        input.read_exact(&mut payload_buffer)?;
+        let decoded_buffer = from_utf8(&payload_buffer);
+        serde_json::from_str(decoded_buffer?).map_err(Into::into)
+    } else {
+        Ok(Value::Null)
     }
-
-    let method;
-    let path;
-    let protocol;
-
-    match *request_line_parts.as_slice() {
-        [_method, _path, _protocol] => {
-            method = _method;
-            path = _path;
-            protocol = _protocol;
-        },
-        _ => return request_body
-
-    }
-
-    request_body.method = String::from(method);
-    request_body.path = String::from(path);
-    request_body.protocol = String::from(protocol);
-
-    let mut current_line= String::from("");
-    reader.read_line(&mut current_line).unwrap_or_default();
-
-    let mut headers: HashMap<String, String> = HashMap::new();
-
-    let mut last_read_line: Option<&mut String>;
-
-    while (!current_line.is_empty()) {
-        if let Some((key, val)) = current_line.trim().split_once(": ") {
-            headers.insert(key.to_string(), val.to_string());
-        }
-
-        current_line.clear();
-        reader.read_line(&mut current_line).unwrap_or_default();
-
-    }
-
-    request_body.headers = headers;
-
-
-    request_body
 }

@@ -1,18 +1,21 @@
 use std::collections::HashMap;
 use std::fmt::{Display, Formatter};
-use log::__private_api::Key;
 
-pub (crate) struct HttpRequest {
+pub(crate) struct HttpRequest {
     pub method: String,
     pub headers: HashMap<String, String>,
     pub path: String,
     pub protocol: String,
-    pub body: Option<String>
+    pub body: Option<String>,
 }
 
 impl Display for HttpRequest {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{} {:?} {} {} {} {:?}", self.protocol, self.headers, self.method, self.protocol, self.path, self.body)
+        write!(
+            f,
+            "{} {:?} {} {} {} {:?}",
+            self.protocol, self.headers, self.method, self.protocol, self.path, self.body
+        )
     }
 }
 
@@ -38,6 +41,4 @@ impl HttpRequest {
     pub fn get_header(&mut self, key: &String) -> Option<&String> {
         return self.headers.get(key);
     }
-
-
 }
