@@ -1,11 +1,15 @@
 mod shapes;
 mod tests;
+mod message_types;
+mod session_status;
 
 use serde_json;
 use serde_json::Value;
+use std::fs;
 use std::io;
 use std::io::Read;
 use std::str::from_utf8;
+use crate::message_types::MessageType;
 
 fn main() {
     let mut stdin = io::stdin();
@@ -16,7 +20,20 @@ fn main() {
         Err(e) => panic!("Issue with decoding message")
     };
 
-    
+    let message_type = raw_json["type"].to_string();
+
+    match message_type.parse::<MessageType>().unwrap() {
+        // based on message type
+        MessageType::Init => {
+            // start new session, track and listen for more
+        }
+        MessageType::Segment => {
+            // parse and reconstruct stream
+        }
+        MessageType::Terminate => {
+            // end session and perform cleanup
+        }
+    }
 }
 
 fn handle_input(input: &mut dyn Read) -> Result<Value, Box<dyn std::error::Error>> {
