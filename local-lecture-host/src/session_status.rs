@@ -4,7 +4,8 @@ pub enum SessionStatus {
     Init,
     InProgress,
     Completed,
-    Failed
+    Failed,
+    Invalid,
 }
 
 impl SessionStatus {
@@ -13,7 +14,8 @@ impl SessionStatus {
             SessionStatus::InProgress => "in_progress",
             SessionStatus::Init => "init",
             SessionStatus::Completed => "completed",
-            SessionStatus::Failed => "failed"
+            SessionStatus::Failed => "failed",
+            SessionStatus::Invalid => "invalid"
         }
     }
 }

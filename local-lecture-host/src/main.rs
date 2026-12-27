@@ -1,23 +1,26 @@
-mod shapes;
 mod tests;
 mod message_types;
 mod session_status;
+mod types;
 
+use crate::message_types::MessageType;
+use crate::types::session::Session;
 use serde_json;
 use serde_json::Value;
-use std::fs;
+use std::collections::HashMap;
 use std::io;
 use std::io::Read;
 use std::str::from_utf8;
-use crate::message_types::MessageType;
 
 fn main() {
+    let mut current_sessions: HashMap<String, Session> = HashMap::new();
+
     let mut stdin = io::stdin();
     let raw_json_result = handle_input(&mut stdin);
 
     let raw_json = match raw_json_result {
         Ok(data) => data,
-        Err(e) => panic!("Issue with decoding message")
+        Err(_) => panic!("Issue with decoding message")
     };
 
     let message_type = raw_json["type"].to_string();
@@ -26,6 +29,11 @@ fn main() {
         // based on message type
         MessageType::Init => {
             // start new session, track and listen for more
+            // take recording_id from message
+            // init new session with id
+            // inside of session struct create directory
+            // write metadata files and folder structure and update session data
+
         }
         MessageType::Segment => {
             // parse and reconstruct stream
