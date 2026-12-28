@@ -9,11 +9,14 @@ use serde_json;
 use serde_json::Value;
 use std::collections::HashMap;
 use std::io;
-use std::io::Read;
+use std::io::{Read, Write};
 use std::str::from_utf8;
 
 fn main() {
     let mut current_sessions: HashMap<String, Session> = HashMap::new();
+
+    // session to last sent message map
+    let mut last_messages: HashMap<Session, String> = HashMap::new();
 
     let mut stdin = io::stdin();
     let raw_json_result = handle_input(&mut stdin);
@@ -33,6 +36,8 @@ fn main() {
             // init new session with id
             // inside of session struct create directory
             // write metadata files and folder structure and update session data
+            // send ack message tied to session back to extension
+            // append message to last sent struct in map
 
         }
         MessageType::Segment => {
@@ -58,4 +63,10 @@ fn handle_input(input: &mut dyn Read) -> Result<Value, Box<dyn std::error::Error
     } else {
         Ok(Value::Null)
     }
+}
+
+fn handle_output(response: &mut dyn serde::Serialize) {
+    let mut buffer = vec![0u8];
+    let json_rep = serde_json::json!(response);
+
 }
