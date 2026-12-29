@@ -11,6 +11,7 @@ use std::collections::HashMap;
 use std::io;
 use std::io::{Read, Write};
 use std::str::from_utf8;
+use crate::types::message::SerializedMessages;
 
 fn main() {
     let mut current_sessions: HashMap<String, Session> = HashMap::new();
@@ -65,8 +66,25 @@ fn handle_input(input: &mut dyn Read) -> Result<Value, Box<dyn std::error::Error
     }
 }
 
-fn handle_output(response: &mut dyn serde::Serialize) {
+fn handle_output(response: &mut SerializedMessages, write_to: &mut dyn Write) {
+    let json_of_struct = serde_json::to_string(response);
+
+    if json_of_struct.is_err() {
+        panic!("Response struct to JSON issue")
+    }
+
+    let json_to_utf8 = json_of_struct.unwrap();
+
     let mut buffer = vec![0u8];
-    let json_rep = serde_json::json!(response);
+    buffer.extend(json_to_utf8.as_bytes());
+
+    let buff_size = buffer.len().to_ne_bytes();
+    buffer.splice(0..0, buff_size);
+
+    let res = write_to.write_all(buffer.as_slice());
+
+    if res.is_err() {
+        panic!("Error writing to std out")
+    }
 
 }

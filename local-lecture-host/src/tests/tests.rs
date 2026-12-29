@@ -1,6 +1,8 @@
 #[cfg(test)]
 mod tests {
-    use crate::{ handle_input };
+    use crate::{handle_input, handle_output};
+    use crate::message_types::MessageType::Init;
+    use crate::types::message::{InitAck, SerializedMessages};
 
     #[test]
     fn test_handle_buffer() {
@@ -26,5 +28,17 @@ mod tests {
         println!("{}", _json.to_string());
 
         assert_eq!(buffer.position(), 64)
+    }
+
+    #[test]
+    fn test_handle_output() {
+        use std::io::Cursor;
+        let mut buffer = Cursor::new(Vec::<u8>::new());
+        let init_test_message = InitAck { recording_id: String::from("test_id"), init: true };
+
+        let _result = handle_output(&mut SerializedMessages::SerInitAck(init_test_message), &mut buffer);
+
+        eprintln!("{}", buffer.position());
+        assert_eq!(buffer.position(), 62)
     }
 }
