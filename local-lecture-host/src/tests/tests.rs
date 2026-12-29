@@ -1,7 +1,6 @@
 #[cfg(test)]
 mod tests {
     use crate::{handle_input, handle_output};
-    use crate::message_types::MessageType::Init;
     use crate::types::message::{InitAck, SerializedMessages};
 
     #[test]
@@ -16,7 +15,7 @@ mod tests {
         content.extend(fake_message.as_bytes());
 
         if fake_message.as_bytes().len() != 60 {
-            println!("Fake message incorrect length");
+            eprintln!("Fake message incorrect length");
             std::process::exit(0)
         }
 
@@ -25,7 +24,7 @@ mod tests {
 
         let _json = handle_input(&mut buffer).unwrap();
 
-        println!("{}", _json.to_string());
+        eprintln!("{}", _json.to_string());
 
         assert_eq!(buffer.position(), 64)
     }

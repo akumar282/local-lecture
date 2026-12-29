@@ -14,10 +14,10 @@ use std::str::from_utf8;
 use crate::types::message::SerializedMessages;
 
 fn main() {
-    let mut current_sessions: HashMap<String, Session> = HashMap::new();
+    let current_sessions: HashMap<String, Session> = HashMap::new();
 
     // session to last sent message map
-    let mut last_messages: HashMap<Session, String> = HashMap::new();
+    let last_messages: HashMap<Session, String> = HashMap::new();
 
     let mut stdin = io::stdin();
     let raw_json_result = handle_input(&mut stdin);

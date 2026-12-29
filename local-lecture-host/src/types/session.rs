@@ -40,7 +40,7 @@ impl Session {
             panic!("Error creating directory")
         }
 
-        let mut metadata_file = File::create_new(path_name_final.join("metadata.json"));
+        let metadata_file = File::create_new(path_name_final.join("metadata.json"));
 
         if metadata_file.is_err() {
             panic!("Error creating metadata.json")
