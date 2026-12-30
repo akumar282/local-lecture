@@ -15,5 +15,6 @@ version = "1.30.0"
 features = [
     "v4",
     "v6",
-    "v7"
+    "v7",
+    "serde"
 ]

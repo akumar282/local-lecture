@@ -2,19 +2,17 @@ mod tests;
 mod message_types;
 mod session_status;
 mod types;
+mod utils;
 
 use crate::message_types::MessageType;
 use crate::types::session::Session;
-use serde_json;
-use serde_json::Value;
+use crate::utils::handle_input;
 use std::collections::HashMap;
 use std::io;
-use std::io::{Read, Write};
-use std::str::from_utf8;
-use crate::types::message::SerializedMessages;
+use crate::types::message::InitAck;
 
 fn main() {
-    let current_sessions: HashMap<String, Session> = HashMap::new();
+    let mut current_sessions: HashMap<String, Session> = HashMap::new();
 
     // session to last sent message map
     let last_messages: HashMap<Session, String> = HashMap::new();
@@ -39,6 +37,24 @@ fn main() {
             // write metadata files and folder structure and update session data
             // send ack message tied to session back to extension
             // append message to last sent struct in map
+            let recording_id = raw_json
+                .get("recording_id")
+                .and_then(|v| v.as_str())
+                .unwrap()
+                .to_owned();
+
+            let mut new_rec_session = Session::new(recording_id.clone(), None);
+            let session_create = new_rec_session.init_session();
+
+            let mut ack_init;
+
+            if session_create.is_err() {
+                ack_init = InitAck { recording_id: recording_id.clone(), init: false };
+            } else {
+                ack_init = InitAck { recording_id: recording_id.clone(), init: true };
+                current_sessions.insert(recording_id, new_rec_session);
+            }
+
 
         }
         MessageType::Segment => {
@@ -48,43 +64,4 @@ fn main() {
             // end session and perform cleanup
         }
     }
-}
-
-fn handle_input(input: &mut dyn Read) -> Result<Value, Box<dyn std::error::Error>> {
-    let mut buffer = [0u8; 4];
-    let _ = input.read_exact(&mut buffer);
-    let convert: u32 = u32::from_ne_bytes(buffer);
-
-    if convert > 0 {
-        let size = usize::try_from(convert)?;
-        let mut payload_buffer = vec![0u8; size];
-        input.read_exact(&mut payload_buffer)?;
-        let decoded_buffer = from_utf8(&payload_buffer);
-        serde_json::from_str(decoded_buffer?).map_err(Into::into)
-    } else {
-        Ok(Value::Null)
-    }
-}
-
-fn handle_output(response: &mut SerializedMessages, write_to: &mut dyn Write) {
-    let json_of_struct = serde_json::to_string(response);
-
-    if json_of_struct.is_err() {
-        panic!("Response struct to JSON issue")
-    }
-
-    let json_to_utf8 = json_of_struct.unwrap();
-
-    let mut buffer = vec![0u8];
-    buffer.extend(json_to_utf8.as_bytes());
-
-    let buff_size = buffer.len().to_ne_bytes();
-    buffer.splice(0..0, buff_size);
-
-    let res = write_to.write_all(buffer.as_slice());
-
-    if res.is_err() {
-        panic!("Error writing to std out")
-    }
-
 }

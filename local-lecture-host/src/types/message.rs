@@ -1,6 +1,9 @@
 use crate::message_types::MessageType;
 use pub_fields::pub_fields;
 
+/* Incoming message type */
+#[derive(serde::Serialize)]
+#[pub_fields]
 pub struct Message {
     message_type: MessageType,
     recording_id: String,

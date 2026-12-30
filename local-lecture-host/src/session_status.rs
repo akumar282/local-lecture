@@ -1,5 +1,7 @@
 use std::str::FromStr;
+use pub_fields::pub_fields;
 
+#[derive(serde::Serialize)]
 pub enum SessionStatus {
     Init,
     InProgress,
