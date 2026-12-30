@@ -2,6 +2,7 @@ use crate::message_types::MessageType;
 use pub_fields::pub_fields;
 
 /* Incoming message type */
+#[derive(PartialEq, Eq, Hash)]
 #[derive(serde::Serialize)]
 #[pub_fields]
 pub struct Message {
@@ -10,6 +11,7 @@ pub struct Message {
     data: String,
 }
 
+#[derive(PartialEq, Eq, Hash)]
 #[derive(serde::Serialize)]
 #[pub_fields]
 pub struct SegmentAck {
@@ -18,6 +20,7 @@ pub struct SegmentAck {
     resend: bool
 }
 
+#[derive(PartialEq, Eq, Hash)]
 #[derive(serde::Serialize)]
 #[pub_fields]
 pub struct InitAck {
@@ -25,6 +28,7 @@ pub struct InitAck {
     init: bool
 }
 
+#[derive(PartialEq, Eq, Hash)]
 #[derive(serde::Serialize)]
 #[pub_fields]
 pub struct TerminateAck {
@@ -32,6 +36,7 @@ pub struct TerminateAck {
     terminate: bool
 }
 
+#[derive(PartialEq, Eq, Hash)]
 #[derive(serde::Serialize)]
 #[pub_fields]
 pub struct IsAliveMessage {
@@ -39,6 +44,7 @@ pub struct IsAliveMessage {
     recording_id: String
 }
 
+#[derive(PartialEq, Eq, Hash)]
 #[derive(serde::Serialize)]
 pub enum SerializedMessages {
     SerSegAck(SegmentAck),

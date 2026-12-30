@@ -7,6 +7,7 @@ use pub_fields::pub_fields;
 use uuid::Uuid;
 use crate::utils::home_or_curr;
 
+#[derive(PartialEq, Eq, Hash, Clone)]
 #[derive(serde::Serialize)]
 #[pub_fields]
 pub struct Session {

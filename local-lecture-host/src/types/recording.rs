@@ -1,5 +1,6 @@
 use pub_fields::pub_fields;
 
+#[derive(PartialEq, Eq, Hash)]
 #[derive(serde::Serialize)]
 #[pub_fields]
 pub struct Recording {

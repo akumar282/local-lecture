@@ -1,6 +1,7 @@
 use std::str::FromStr;
 use pub_fields::pub_fields;
 
+#[derive(PartialEq, Eq, Hash, Clone)]
 #[derive(serde::Serialize)]
 pub enum SessionStatus {
     Init,

@@ -1,6 +1,7 @@
 use std::str::FromStr;
 
 #[derive(serde::Serialize)]
+#[derive(PartialEq, Eq, Hash)]
 pub enum MessageType {
     Segment,
     Init,

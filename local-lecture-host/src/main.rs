@@ -6,18 +6,19 @@ mod utils;
 
 use crate::message_types::MessageType;
 use crate::types::session::Session;
-use crate::utils::handle_input;
+use crate::utils::{handle_input, handle_output};
 use std::collections::HashMap;
 use std::io;
-use crate::types::message::InitAck;
+use crate::types::message::{InitAck, SerializedMessages};
 
 fn main() {
     let mut current_sessions: HashMap<String, Session> = HashMap::new();
 
     // session to last sent message map
-    let last_messages: HashMap<Session, String> = HashMap::new();
+    let mut last_messages: HashMap<Session, SerializedMessages> = HashMap::new();
 
     let mut stdin = io::stdin();
+    let mut stdout = io::stdout();
     let raw_json_result = handle_input(&mut stdin);
 
     let raw_json = match raw_json_result {
@@ -52,9 +53,14 @@ fn main() {
                 ack_init = InitAck { recording_id: recording_id.clone(), init: false };
             } else {
                 ack_init = InitAck { recording_id: recording_id.clone(), init: true };
-                current_sessions.insert(recording_id, new_rec_session);
+                current_sessions.insert(recording_id, new_rec_session.clone());
             }
 
+            let mut ser_mes = SerializedMessages::SerInitAck(ack_init);
+
+            handle_output(&mut ser_mes, &mut stdout);
+
+            last_messages.insert(new_rec_session, ser_mes);
 
         }
         MessageType::Segment => {
