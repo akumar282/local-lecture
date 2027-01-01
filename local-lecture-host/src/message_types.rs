@@ -5,7 +5,8 @@ use std::str::FromStr;
 pub enum MessageType {
     Segment,
     Init,
-    Terminate
+    Terminate,
+    Garbage
 }
 
 impl MessageType {
@@ -13,7 +14,8 @@ impl MessageType {
         match self {
             MessageType::Segment => "segment",
             MessageType::Init => "init",
-            MessageType::Terminate => "terminate"
+            MessageType::Terminate => "terminate",
+            MessageType::Garbage => "garbage"
         }
     }
 }
@@ -26,6 +28,7 @@ impl FromStr for MessageType {
             "segment" => Ok(MessageType::Segment),
             "init" => Ok(MessageType::Init),
             "terminate" => Ok(MessageType::Terminate),
+            "garbage" => Ok(MessageType::Garbage),
             _ => Err(())
         }
     }

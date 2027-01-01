@@ -1,4 +1,4 @@
-use std::io::{Read, Write};
+use std::io::{ErrorKind, Read, Write};
 use std::path::PathBuf;
 use std::str::from_utf8;
 use serde_json::Value;
@@ -21,17 +21,27 @@ pub fn home_or_curr() -> PathBuf {
 
 pub fn handle_input(input: &mut dyn Read) -> Result<Value, Box<dyn std::error::Error>> {
     let mut buffer = [0u8; 4];
-    let _ = input.read_exact(&mut buffer);
-    let convert: u32 = u32::from_ne_bytes(buffer);
+    let _res = input.read_exact(&mut buffer);
+    match _res {
+        Ok(_) => {
+            let convert: u32 = u32::from_ne_bytes(buffer);
 
-    if convert > 0 {
-        let size = usize::try_from(convert)?;
-        let mut payload_buffer = vec![0u8; size];
-        input.read_exact(&mut payload_buffer)?;
-        let decoded_buffer = from_utf8(&payload_buffer);
-        serde_json::from_str(decoded_buffer?).map_err(Into::into)
-    } else {
-        Ok(Value::Null)
+            if convert > 0 {
+                let size = usize::try_from(convert)?;
+                let mut payload_buffer = vec![0u8; size];
+                input.read_exact(&mut payload_buffer)?;
+                let decoded_buffer = from_utf8(&payload_buffer);
+                serde_json::from_str(decoded_buffer?).map_err(Into::into)
+            } else {
+                Ok(Value::Null)
+            }
+        }
+        Err(_e) if _e.kind() == ErrorKind::UnexpectedEof => {
+            Ok(serde_json::json!({"type":"garbage"}))
+        }
+        _ => {
+            Err(Box::from("Uncaught Error"))
+        }
     }
 }
 
